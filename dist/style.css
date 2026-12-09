@@ -683,6 +683,11 @@ dialog::backdrop {
     13px Consolas,
     monospace;
 }
+.hedgeHint {
+  margin: 2px 2px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
 #activity {
   display: none;
 }

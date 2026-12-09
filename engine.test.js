@@ -52,7 +52,11 @@ test('protection observes date boundary and prices only available size', () => {
   const p = plan({...protect, targetDate: '2026-12-24'});
   assert.equal(p.covered, 3);
   assert.equal(p.later, true);
-  assert.deepEqual(p.scenarios[0], {price: 30, payout: 30, protectedValue: 322});
+  assert.deepEqual(p.scenarios[0], {price: 30, payout: 30, spotOnlyValue: 300, protectedValue: 322});
+  for (const row of p.scenarios) {
+    assert.equal(row.protectedValue - row.spotOnlyValue, row.payout - p.total);
+  }
+  assert.equal(p.scenarios.at(-1).payout, 0);
   assert.equal(plan({...protect, targetDate: put.expiry}).later, false);
 });
 

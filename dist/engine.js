@@ -132,7 +132,8 @@ export function plan({contract, book, mode, budget, quantity, targetDate, feeRat
       for (const factor of [0.75, 1, 1.25]) {
         const price = clean(contract.strike * factor);
         const payout = clean(result.quantity * Math.max(contract.strike - price, 0));
-        scenarios.push({price, payout, protectedValue: clean(requested * price + payout - result.total)});
+        const spotOnlyValue = clean(requested * price);
+        scenarios.push({price, payout, spotOnlyValue, protectedValue: clean(spotOnlyValue + payout - result.total)});
       }
     }
     return {...result, covered: result.quantity, requested, later: protect && contract.expiry > target, scenarios};

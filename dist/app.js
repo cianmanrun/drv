@@ -718,7 +718,11 @@ function drawEasy() {
       .join("") +
     '</div><section id="intentForm"' +
     (s.planMode ? "" : " hidden") +
-    '><div class="easyFields"><label class="field">选择币种<select id="easySymbol">' +
+    ">" +
+    (protect
+      ? '<p class="hedgeHint">为已有现货买一份看跌期权。到期跌破行权价时，期权补偿部分现货损失。</p>'
+      : "") +
+    '<div class="easyFields"><label class="field">选择币种<select id="easySymbol">' +
     (s.assets.length ? s.assets : [s.symbol])
       .map(
         (x) =>
@@ -733,7 +737,7 @@ function drawEasy() {
     (protect
       ? '<label class="field">保护至（UTC 日末）<input type="date" id="target" value="' +
         esc(s.target) +
-        '"></label><label class="field amountField">保护数量<b class="unit">' +
+        '"></label><label class="field amountField">我想保护的现货数量<b class="unit">' +
         esc(s.symbol) +
         '</b><input id="cover" type="number" min="0" step="any" value="' +
         esc(s.cover) +
@@ -756,7 +760,9 @@ function drawEasy() {
         '"></label>') +
     '</div><button id="findPlans" class="primary" ' +
     (!ex.length ? "disabled" : "") +
-    '>查看报价</button><small class="previewHint">' +
+    ">" +
+    (protect ? "估算保护成本" : "查看报价") +
+    '</button><small class="previewHint">' +
     (real()
       ? "先看方案，确认时才需要钱包。"
       : "无需钱包。确认后只使用模拟资金。") +
@@ -848,7 +854,9 @@ async function findPlans() {
     s.plans
       .map(
         (p, i) =>
-          '<article class="card"><div class="row"><div><small>预估总成本（含费）</small><br><strong>' +
+          '<article class="card"><div class="row"><div><small>' +
+          (protect ? "保护成本（含预估费）" : "预估总成本（含费）") +
+          "</small><br><strong>" +
           num(p.total, 4) +
           ' USDC</strong></div><button data-plan="' +
           i +
@@ -860,10 +868,22 @@ async function findPlans() {
               .slice(0, 16)
               .replace("T", " "),
           ) +
-          pair("期权最大亏损（含费上限）", num(p.maxLoss, 5) + " USDC") +
+          pair(
+            protect ? "本次保护费用上限" : "期权最大亏损（含费上限）",
+            num(p.maxLoss, 5) + " USDC",
+          ) +
           (protect
             ? pair("开始补偿", "到期结算价低于 " + num(p.contract.strike)) +
-              pair("可覆盖 / 目标", num(p.covered) + " / " + num(p.requested))
+              pair(
+                "已报价的保护数量",
+                num(p.covered) + " " + p.contract.symbol,
+              ) +
+              pair(
+                "仍未覆盖",
+                num(Math.max(0, p.requested - p.covered)) +
+                  " " +
+                  p.contract.symbol,
+              )
             : pair(
                 "到期盈亏平衡价（估算）",
                 num(
@@ -876,12 +896,14 @@ async function findPlans() {
           (protect
             ? '<p class="hint">' +
               (p.later ? "合约晚于目标日到期。" : "") +
-              "以下按合约到期日计算。提前卖出取决于当时买盘。</p><table><thead><tr><th>到期价</th><th>期权补偿</th><th>合计价值¹</th></tr></thead><tbody>" +
+              '以下按合约到期日计算。提前卖出取决于当时买盘。</p><div class="scroll"><table><thead><tr><th>到期价</th><th>只持现货</th><th>期权补偿</th><th>保护后净值</th></tr></thead><tbody>' +
               p.scenarios
                 .map(
                   (x) =>
                     "<tr><td>" +
                     num(x.price) +
+                    "</td><td>" +
+                    num(x.spotOnlyValue) +
                     "</td><td>" +
                     num(x.payout) +
                     "</td><td>" +
@@ -889,7 +911,7 @@ async function findPlans() {
                     "</td></tr>",
                 )
                 .join("") +
-              "</tbody></table><small>¹ 目标数量现货价值 + 期权补偿 − 预估总成本</small>"
+              "</tbody></table></div><small>保护后净值已扣除本次保护成本。</small>"
             : '<p class="hint">' +
               (s.planMode === "bull"
                 ? "到期结算价高于这个价格，才有净收益。"
@@ -989,7 +1011,10 @@ async function preview() {
     "</h2><dl>" +
     (s.mode === "easy"
       ? pair("预计共支付（含费）", num(q.total, 5) + " USDC") +
-        pair("最多可能亏损", num(a.quantity * (a.limit + unitFee), 5) + " USDC")
+        pair(
+          s.planMode === "protect" ? "本次保护费用上限" : "最多可能亏损",
+          num(a.quantity * (a.limit + unitFee), 5) + " USDC",
+        )
       : "") +
     pair("合约", name(c)) +
     pair(

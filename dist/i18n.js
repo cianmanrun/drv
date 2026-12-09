@@ -4,6 +4,18 @@ import errors from "./errors-en.js";
 const english = {
   ...errors,
   ...market,
+  "为已有现货买一份看跌期权。到期跌破行权价时，期权补偿部分现货损失。":
+    "Buy a put on the asset you already hold. If it settles below the strike at expiry, the payout offsets part of your spot loss.",
+  我想保护的现货数量: "Spot holdings to protect",
+  估算保护成本: "Estimate protection cost",
+  "保护成本（含预估费）": "Protection cost including estimated fees",
+  本次保护费用上限: "Maximum cost of this hedge",
+  已报价的保护数量: "Quantity covered by this quote",
+  仍未覆盖: "Quantity left unprotected",
+  只持现货: "Spot only",
+  保护后净值: "With hedge, net",
+  "保护后净值已扣除本次保护成本。":
+    "Hedged value includes the cost of protection.",
   我的预算: "My budget",
   查看报价: "View quotes",
   期权交易: "Trade options",
