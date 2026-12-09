@@ -1,0 +1,734 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #0d1012;
+  --panel: #15191c;
+  --surface: #1c2125;
+  --line: #30363a;
+  --muted: #9aa4ab;
+  --text: #edf0ef;
+  --accent: #ff9c56;
+  --up: #79dbb0;
+  --dn: #f38e9d;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    15px/1.55 "Inter",
+    "Microsoft YaHei",
+    system-ui,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button,
+input,
+select {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 5px;
+  padding: 7px 11px;
+}
+button:hover,
+select:hover {
+  border-color: #727b80;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+}
+button.active {
+  border-color: #846142;
+  background: #35291f;
+  color: var(--accent);
+}
+header {
+  height: 70px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 0 2.5vw;
+  background: #121517;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  text-decoration: none;
+  font:
+    bold 23px/1 Consolas,
+    monospace;
+  letter-spacing: -1px;
+}
+.brand span {
+  font:
+    12px Consolas,
+    monospace;
+  letter-spacing: 1px;
+  color: #b2babe;
+}
+.logo {
+  display: inline-block;
+  width: 26px;
+  height: 24px;
+  transform: skew(-19deg);
+  background: repeating-linear-gradient(
+    0deg,
+    var(--accent) 0 4px,
+    transparent 4px 7px
+  );
+  border-radius: 0 55% 55% 0;
+}
+.mini {
+  width: 14px;
+  height: 12px;
+  background-size: auto 6px;
+}
+nav,
+.topright,
+.heading,
+.assetTitle,
+.panelhead,
+.row,
+.dialogActions,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+nav button {
+  background: transparent;
+  border-color: transparent;
+}
+.topright {
+  margin-left: auto;
+}
+#wallet,
+.primary {
+  background: var(--accent);
+  color: #21170f;
+  border-color: var(--accent);
+  font-weight: 700;
+}
+main {
+  max-width: 1920px;
+  margin: auto;
+  padding: 25px 2.5vw 12px;
+}
+.kicker,
+small,
+footer,
+#feed {
+  font:
+    12px/1.5 Consolas,
+    "Microsoft YaHei",
+    monospace;
+  color: var(--muted);
+}
+.kicker {
+  font-size: 11px;
+  letter-spacing: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kicker i {
+  width: 16px;
+  height: 2px;
+  background: var(--accent);
+}
+.heading {
+  justify-content: space-between;
+  margin: 3px 0 18px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+h2 {
+  font-size: 18px;
+}
+h3 {
+  font-size: 16px;
+}
+.overview {
+  background: linear-gradient(105deg, #242823, #191d20 45%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  grid-template-columns: 1.3fr repeat(4, 1fr);
+  align-items: center;
+  padding: 19px 22px;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.overview > div:not(:first-child) {
+  border-left: 1px solid #383e3d;
+  padding-left: 20px;
+}
+.overview strong {
+  display: block;
+  font:
+    600 21px/1.6 Consolas,
+    monospace;
+}
+.coin {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: #b8ebcf;
+  color: #133d31;
+  border-radius: 13px;
+  font: bold italic 28px Georgia;
+}
+.assetTitle {
+  gap: 12px;
+}
+.assetTitle > div > div {
+  font:
+    700 23px Consolas,
+    monospace;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.65fr) minmax(0, 3.4fr) minmax(
+      245px,
+      1.12fr
+    );
+  gap: 12px;
+  align-items: start;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.panelhead {
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  min-height: 61px;
+}
+.panelhead small {
+  letter-spacing: 1px;
+}
+.panelhead h2 {
+  margin-top: 1px;
+}
+.panelhead button {
+  font-size: 14px;
+}
+.assets > .panelhead {
+  display: block;
+}
+.assets input {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 12px 10px;
+}
+.assetBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  padding: 12px 14px;
+  font:
+    bold 15px Consolas,
+    monospace;
+}
+.assetBtn.active {
+  box-shadow: inset 2px 0 var(--accent);
+}
+.assetBtn b {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #303838;
+  color: #c8ded4;
+}
+.assetBtn.active b {
+  background: #accfb9;
+  color: #24362d;
+}
+.assets {
+  padding-bottom: 12px;
+}
+.controls,
+.block,
+.easyForm {
+  padding: 14px 16px;
+}
+.controls,
+.easyFields,
+.seg,
+.summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.controls label,
+.field,
+dt,
+.hint,
+.quiet {
+  color: var(--muted);
+  font-size: 14px;
+}
+.controls select {
+  font:
+    14px Consolas,
+    monospace;
+}
+.calls {
+  color: var(--up);
+}
+.puts {
+  color: var(--dn);
+}
+.scroll {
+  overflow: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: right;
+  font:
+    14px/1.5 Consolas,
+    "Microsoft YaHei",
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 8px 6px;
+  border-bottom: 1px solid #272d31;
+}
+th {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 12px;
+  background: #191e21;
+}
+.colgroup th {
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+.colgroup .calls {
+  background: #192820;
+}
+.colgroup .puts {
+  background: #302228;
+}
+.strike {
+  background: #23282a;
+  text-align: center;
+  font-weight: 700;
+}
+.strike button,
+.link {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  padding: 2px 4px;
+}
+.chainrow td[data-id] {
+  cursor: pointer;
+}
+.chainrow td[data-id]:hover,
+.selected {
+  background: #332c22;
+}
+.empty {
+  padding: 28px 14px;
+  text-align: center;
+  color: var(--muted);
+  line-height: 1.8;
+}
+.empty button {
+  margin: 10px 4px 0;
+}
+.note {
+  border-top: 1px solid var(--line);
+  padding: 10px 14px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.book {
+  margin: 6px 0 12px;
+}
+.book th,
+.book td {
+  padding: 3px 7px;
+}
+.book th:first-child,
+.book td:first-child,
+.ledgerTable th,
+.ledgerTable td {
+  text-align: left;
+}
+.seg {
+  margin: 12px 0;
+}
+.seg button {
+  flex: 1;
+}
+.field {
+  display: block;
+  margin: 10px 0;
+}
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+}
+.field input {
+  font-family: Consolas, monospace;
+}
+.full {
+  width: 100%;
+}
+dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px;
+  margin: 12px 0;
+}
+dd {
+  margin: 0;
+  text-align: right;
+  font-family: Consolas, "Microsoft YaHei", monospace;
+}
+.account {
+  margin-top: 14px;
+}
+.account .panelhead {
+  min-height: 48px;
+  padding: 6px 12px;
+}
+.account .panelhead nav {
+  gap: 1px;
+}
+.ledgerTable {
+  min-width: 600px;
+}
+.noticeText {
+  color: var(--accent);
+}
+.easyFields > * {
+  flex: 1;
+  min-width: 100px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 10px 0;
+  padding: 13px;
+  background: var(--surface);
+}
+.card strong {
+  font:
+    600 22px Consolas,
+    monospace;
+}
+.card .row,
+footer {
+  justify-content: space-between;
+}
+.card details {
+  margin: 8px 0;
+}
+.easyForm .seg {
+  margin-top: 0;
+}
+footer {
+  padding: 16px 0;
+  letter-spacing: 1px;
+}
+footer span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #555f61;
+  border-radius: 10px;
+  width: min(440px, 94vw);
+  padding: 22px;
+}
+dialog::backdrop {
+  background: #0009;
+}
+.dialogActions {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+#notice {
+  position: fixed;
+  z-index: 9;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 94vw;
+  background: #353126;
+  border: 1px solid #856846;
+  padding: 10px 16px;
+  border-radius: 6px;
+}
+#mobileOpen,
+#mobileClose {
+  display: none;
+}
+[hidden] {
+  display: none !important;
+}
+@media (min-width: 1550px) {
+  td,
+  th {
+    padding: 10px;
+  }
+  .workspace {
+    grid-template-columns: 210px 1fr 320px;
+  }
+}
+@media (max-width: 1180px) {
+  .workspace {
+    grid-template-columns: 135px minmax(0, 1fr) 248px;
+  }
+  main {
+    padding: 18px 12px;
+  }
+  .panelhead,
+  .block {
+    padding: 12px;
+  }
+  .workspace {
+    gap: 8px;
+  }
+}
+@media (max-width: 880px) {
+  header {
+    height: auto;
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .topright {
+    margin-left: 0;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+  .assets {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 4px 8px;
+    overflow: auto;
+  }
+  .assets .panelhead {
+    display: none;
+  }
+  .assets input {
+    width: 100px;
+    flex: none;
+    margin: 4px;
+  }
+  .assets #assetList {
+    display: flex;
+  }
+  .assetBtn {
+    width: auto;
+    padding: 8px;
+  }
+  .assetBtn b {
+    display: none;
+  }
+  .trade {
+    display: none;
+    position: fixed;
+    z-index: 5;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    max-height: 82dvh;
+    overflow: auto;
+    box-shadow: 0 -12px 70px #000a;
+  }
+  .trade.open,
+  #mobileOpen,
+  #mobileClose {
+    display: block;
+  }
+  #mobileOpen {
+    position: fixed;
+    bottom: 10px;
+    right: 14px;
+    background: var(--accent);
+    color: #21170f;
+  }
+  body:has(.trade.open) #mobileOpen {
+    display: none;
+  }
+  .overview {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 12px;
+    gap: 8px;
+  }
+  .overview > div:nth-child(n + 4) {
+    display: none;
+  }
+  .overview strong {
+    font-size: 18px;
+  }
+  footer {
+    margin-bottom: 46px;
+  }
+  .account nav button {
+    padding: 7px 6px;
+  }
+}
+@media (max-width: 550px) {
+  .topright {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .heading {
+    margin-bottom: 10px;
+  }
+  h1 {
+    font-size: 26px;
+  }
+  .coin {
+    width: 30px;
+    height: 30px;
+    font-size: 20px;
+  }
+  .assetTitle {
+    gap: 5px;
+  }
+  .assetTitle > div > div {
+    font-size: 18px;
+  }
+  .overview > div:not(:first-child) {
+    padding-left: 8px;
+  }
+  #accountLabel {
+    display: none;
+  }
+  .kicker {
+    margin-top: 4px;
+  }
+  .controls {
+    padding: 10px;
+  }
+  .overview {
+    margin-bottom: 8px;
+  }
+}
+.simple .trade,
+.simple #mobileOpen {
+  display: none;
+}
+#language {
+  font:
+    14px Consolas,
+    monospace;
+}
+#dialogLanguage {
+  float: right;
+  font:
+    13px Consolas,
+    monospace;
+}
+@media (max-width: 600px) {
+  .topright {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .topright button,
+  .topright select {
+    font-size: 13px;
+    padding: 6px;
+  }
+  html[lang="en"] .overview {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  html[lang="en"] .account nav {
+    flex-wrap: wrap;
+  }
+  html[lang="en"] .account .panelhead {
+    padding-inline: 6px;
+  }
+  dialog dl {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.simple .workspace {
+  grid-template-columns: minmax(150px, 0.65fr) minmax(0, 4.52fr);
+}
+@media (max-width: 880px) {
+  .simple .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+@media (min-width: 881px) {
+  #assetList {
+    max-height: 460px;
+    overflow: auto;
+  }
+  #chain > .scroll {
+    max-height: 510px;
+    scrollbar-color: #434c50 transparent;
+  }
+  #chain thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  #chain thead .strike {
+    background: #282b2d;
+  }
+}

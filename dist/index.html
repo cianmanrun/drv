@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101214" />
+    <title>DRV Terminal · 期权工作台</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"
+        ><i class="logo" aria-hidden="true"></i>DRV<span>TERMINAL</span></a
+      >
+      <nav id="modes">
+        <button data-mode="pro" class="active">专业交易</button
+        ><button data-mode="easy">简易交易</button>
+      </nav>
+      <div class="topright">
+        <button id="language" lang="en" title="Switch to English">
+          English
+        </button>
+        <select id="network" aria-label="行情与交易环境">
+          <option value="mainnet">主网行情 · 模拟下单</option>
+          <option value="demo">演示行情 · 模拟下单</option>
+          <option value="testnet">测试网 · 钱包下单</option></select
+        ><button id="wallet">连接钱包</button>
+      </div>
+    </header>
+    <main>
+      <div class="kicker"><i></i> OPTIONS WORKSPACE</div>
+      <div class="heading">
+        <h1>期权工作台</h1>
+        <span id="feed" role="status">正在连接行情</span>
+      </div>
+      <section class="overview">
+        <div class="assetTitle">
+          <span class="coin" id="coin">H</span>
+          <div>
+            <div id="assetName">HYPE</div>
+            <small id="assetSub">期权市场</small>
+          </div>
+        </div>
+        <div><small>标的指数 / USD</small><strong id="spot">—</strong></div>
+        <div><small>在市合约</small><strong id="count">—</strong></div>
+        <div><small>到期日数量</small><strong id="expCount">—</strong></div>
+        <div><small>行情更新时间</small><strong id="asof">—</strong></div>
+      </section>
+      <div class="workspace">
+        <aside class="panel assets">
+          <div class="panelhead">
+            <h2>标的市场</h2>
+            <small>MARKETS</small>
+          </div>
+          <input
+            type="search"
+            id="search"
+            placeholder="搜索标的"
+            aria-label="搜索标的"
+          />
+          <div id="assetList"></div>
+        </aside>
+        <section class="panel center">
+          <div class="panelhead">
+            <div>
+              <small id="marketLabel">OPTION CHAIN</small>
+              <h2 id="marketTitle">期权链</h2>
+            </div>
+            <button id="reload" title="刷新行情">↻ 刷新</button>
+          </div>
+          <div id="chain"></div>
+          <div id="easy" hidden></div>
+        </section>
+        <section class="panel trade" id="trade">
+          <div class="panelhead">
+            <div>
+              <small>ORDER TICKET</small>
+              <h2>交易区</h2>
+            </div>
+            <button id="mobileClose" aria-label="关闭交易区">×</button>
+          </div>
+          <div id="ticket"></div>
+        </section>
+      </div>
+      <section class="panel account">
+        <div class="panelhead">
+          <nav id="tabs">
+            <button data-tab="orders" class="active">当前委托</button
+            ><button data-tab="history">历史订单</button
+            ><button data-tab="positions">持仓</button
+            ><button data-tab="account">账户</button>
+          </nav>
+          <small id="accountLabel">模拟账户</small>
+        </div>
+        <div id="ledger"></div>
+      </section>
+      <footer>
+        <span><i class="logo mini"></i> DRV TERMINAL</span
+        ><span id="footEnv">DERIVE / LOCAL</span>
+      </footer>
+    </main>
+    <button id="mobileOpen">打开交易区</button>
+    <dialog id="confirm">
+      <button type="button" id="dialogLanguage" aria-label="Switch to English">
+        EN
+      </button>
+      <div id="confirmBody"></div>
+      <div class="dialogActions">
+        <button id="dismiss">返回</button
+        ><button class="primary" id="submit">确认模拟委托</button>
+      </div>
+    </dialog>
+    <div id="notice" role="status" hidden></div>
+    <script type="module" src="/i18n.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
