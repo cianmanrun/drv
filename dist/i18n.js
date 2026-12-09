@@ -4,6 +4,16 @@ import errors from "./errors-en.js";
 const english = {
   ...errors,
   ...market,
+  "跌到什么价位开始保护？（USD）": "Protection strike (USD)",
+  "行权价（USD）": "Strike price (USD)",
+  自动选择: "Choose automatically",
+  "每单位期权买入限价（USDC）": "Max premium per unit (USDC)",
+  按当前卖盘: "Use current offers",
+  请输入大于零的价格: "Enter a price greater than zero.",
+  所选期限没有这个行权价的在市合约:
+    "No listed contract has this strike and meets your expiry requirement.",
+  当前限价内没有满足数量或预算的卖盘:
+    "No offer within your price cap meets the quantity or budget requirements.",
   "为已有现货买一份看跌期权。到期跌破行权价时，期权补偿部分现货损失。":
     "Buy a put on the asset you already hold. If it settles below the strike at expiry, the payout offsets part of your spot loss.",
   我想保护的现货数量: "Spot holdings to protect",

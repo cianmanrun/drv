@@ -133,6 +133,28 @@ await click("[data-plan]");
 await until("document.querySelector('dialog').open");
 await click("#dismiss");
 await click("[data-planmode=protect]");
+const enterPrice = (id, value) =>
+  run(
+    "document.getElementById(" +
+      JSON.stringify(id) +
+      ").value=" +
+      JSON.stringify(value) +
+      ";document.getElementById(" +
+      JSON.stringify(id) +
+      ").dispatchEvent(new Event('input'))",
+  );
+await enterPrice("strikeInput", "39.99");
+await click("#findPlans");
+await until(
+  "document.querySelector('#cards').innerText.includes('没有这个行权价')",
+);
+await enterPrice("strikeInput", "40");
+await enterPrice("premiumInput", "0.01");
+await click("#findPlans");
+await until(
+  "document.querySelector('#cards').innerText.includes('当前限价内没有')",
+);
+await enterPrice("premiumInput", "3");
 await click("#findPlans");
 await until("document.querySelector('#cards').innerText.includes('期权补偿')");
 await checkEnglish();

@@ -94,7 +94,7 @@ function targetTime(value) {
   return typeof value === 'number' ? value : Date.parse(value);
 }
 
-export function plan({contract, book, mode, budget, quantity, targetDate, feeRate, signedUnitFee, now = Date.now()}) {
+export function plan({contract, book, mode, budget, quantity, targetDate, strike, maxPremium, feeRate, signedUnitFee, now = Date.now()}) {
   try {
     const {step, min, tick} = checkedContract(contract, now);
     const target = targetTime(targetDate);
@@ -102,7 +102,9 @@ export function plan({contract, book, mode, budget, quantity, targetDate, feeRat
     if (!['bull', 'bear', 'protect'].includes(mode)) return null;
     if (contract.type !== (mode === 'bull' ? 'call' : 'put')) return null;
     if (protect && (!Number.isFinite(target) || target <= now || contract.expiry < target)) return null;
-    const asks = verifyBook(book, 'buy', now, contract.id);
+    if (strike != null && contract.strike !== number(strike, '行权价')) return null;
+    const bound = maxPremium == null ? Infinity : number(maxPremium, '限价');
+    const asks = verifyBook(book, 'buy', now, contract.id).filter(([price]) => price <= bound);
     const depth = asks.reduce((sum, [, size]) => sum + size, 0);
     const requested = protect ? number(quantity, '保护数量') : depth;
     const cap = protect ? Infinity : number(budget, '预算');
@@ -115,7 +117,9 @@ export function plan({contract, book, mode, budget, quantity, targetDate, feeRat
     const candidate = lots => {
       const qty = clean(lots * step);
       const estimate = fromLevels(asks, 'buy', qty, Infinity, rate);
-      const limit = clean(Math.ceil(estimate.worst / tick - EPS) * tick);
+      const limit = maxPremium == null ? clean(Math.ceil(estimate.worst / tick - EPS) * tick)
+        : clean(Math.floor(bound / tick + EPS) * tick);
+      if (limit < estimate.worst || limit > bound) throw new Error('价格不符合合约步长');
       const feeBound = signedUnitFee ? qty * signedUnitFee(contract, 'buy', qty, limit) : fees(rate, [[limit, qty]]);
       const maxLoss = clean(qty * limit + feeBound);
       return {contract, quantity: qty, limit, quote: estimate, total: estimate.total, maxLoss};

@@ -6,6 +6,8 @@ DRV Terminal runs locally and opens the HYPE options chain with Derive V3 mainne
 
 ## Run locally
 
+Simple trading accepts an optional exact listed strike and a maximum premium per unit. The buy limit rounds down to the contract tick, and the preview counts only offers within that limit. Leave either field blank for automatic pricing. Use Pro trading to place a resting limit order.
+
 Simple trading keeps the amount, asset and date in one card. View quotes to see the first matching plan, expand Compare other quotes for alternatives, or open Orders and positions to see account activity.
 
 The terminal opens in Simple trading. Choose a rise, a fall or protection for existing holdings, then enter a budget or the amount to protect. Each plan shows the total cost and maximum loss. Directional plans also show the estimated break-even at expiry. Select Pro trading for the full option chain.

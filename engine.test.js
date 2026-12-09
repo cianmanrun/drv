@@ -60,6 +60,14 @@ test('protection observes date boundary and prices only available size', () => {
   assert.equal(plan({...protect, targetDate: put.expiry}).later, false);
 });
 
+test('custom strike and premium bind the contract, fillable depth and signed limit', () => {
+  const request = {...args, mode:'bull', budget:100, feeRate:0, strike:40, maxPremium:2.39};
+  const result = plan(request);
+  assert.deepEqual([result.contract.strike,result.quantity,result.limit,result.total,result.maxLoss],[40,2,2.3,4,4.6]);
+  assert.equal(plan({...request,strike:39}),null);
+  assert.equal(plan({...request,maxPremium:1.99}),null);
+});
+
 test('partial fill, same snapshot deduplication, fresh fill, close', () => {
   const a = createAccount(100);
   const o = paper(a, {quantity: 4});

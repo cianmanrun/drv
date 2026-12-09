@@ -58,6 +58,9 @@ const s = {
   planMode: "bull",
   budget: "100",
   cover: "1",
+  strikeInput: "",
+  premiumInput: "",
+  formRevision: 0,
   target: date(Date.now() + 7 * 864e5),
   plans: [],
   preview: null,
@@ -413,6 +416,7 @@ function overview() {
   $("footEnv").textContent = s.network.toUpperCase() + " / LOCAL";
 }
 async function loadMarket(symbol, refreshAssets = false) {
+  if (symbol !== s.symbol || refreshAssets) s.strikeInput = s.premiumInput = "";
   const epoch = ++s.epoch;
   s.symbol = symbol;
   s.contracts = [];
@@ -758,7 +762,32 @@ function drawEasy() {
         '</select></label><label class="field amountField">我的预算<b class="unit">USDC</b><input type="number" min="0" step="any" id="budget" value="' +
         esc(s.budget) +
         '"></label>') +
-    '</div><button id="findPlans" class="primary" ' +
+    '</div><div class="priceInputs"><label class="field">' +
+    (protect ? "跌到什么价位开始保护？（USD）" : "行权价（USD）") +
+    '<input id="strikeInput" list="listedStrikes" type="number" min="0" step="any" placeholder="自动选择" value="' +
+    esc(s.strikeInput) +
+    '"></label>' +
+    '<datalist id="listedStrikes">' +
+    [
+      ...new Set(
+        s.contracts
+          .filter(
+            (c) =>
+              c.type === (s.planMode === "bull" ? "call" : "put") &&
+              (protect
+                ? c.expiry >= Date.parse(s.target + "T23:59:59.999Z")
+                : c.expiry === s.expiry),
+          )
+          .map((c) => c.strike),
+      ),
+    ]
+      .sort((a, b) => a - b)
+      .map((k) => '<option value="' + k + '"></option>')
+      .join("") +
+    "</datalist>" +
+    '<label class="field">每单位期权买入限价（USDC）<input id="premiumInput" type="number" min="0" step="any" placeholder="按当前卖盘" value="' +
+    esc(s.premiumInput) +
+    '"></label></div><button id="findPlans" class="primary" ' +
     (!ex.length ? "disabled" : "") +
     ">" +
     (protect ? "估算保护成本" : "查看报价") +
@@ -774,15 +803,24 @@ function drawEasy() {
       : "") +
     "</div>";
   $("easySymbol").onchange = (e) => loadMarket(e.target.value);
-  for (const key of ["budget", "cover", "target", "easyExpiry"])
+  for (const key of [
+    "budget",
+    "cover",
+    "target",
+    "easyExpiry",
+    "strikeInput",
+    "premiumInput",
+  ])
     if ($(key))
       $(key).oninput = (e) => {
         if (key === "easyExpiry") s.expiry = Number(e.target.value);
         else s[key] = e.target.value;
         s.plansSeq++;
+        s.formRevision++;
         s.plans = [];
         invalidate();
         $("cards").textContent = "";
+        if (key === "target" || key === "easyExpiry") drawEasy();
       };
   $("findPlans").onclick = () => action(findPlans);
 }
@@ -805,14 +843,31 @@ async function findPlans() {
     root.textContent = "请输入有效的" + (protect ? "保护日期和数量" : "预算");
     return;
   }
-  const options = s.contracts
-    .filter(
-      (c) =>
-        c.type === (s.planMode === "bull" ? "call" : "put") &&
-        (protect ? c.expiry >= target : c.expiry === s.expiry) &&
-        c.expiry > Date.now() &&
-        !(c.ask == null && c.askSize === 0),
+  const strike = s.strikeInput === "" ? null : Number(s.strikeInput);
+  const maxPremium = s.premiumInput === "" ? null : Number(s.premiumInput);
+  if (
+    $("strikeInput").validity.badInput ||
+    $("premiumInput").validity.badInput ||
+    [strike, maxPremium].some(
+      (v) => v !== null && !(Number.isFinite(v) && v > 0),
     )
+  ) {
+    root.textContent = "请输入大于零的价格";
+    return;
+  }
+  const listed = s.contracts.filter(
+    (c) =>
+      c.type === (s.planMode === "bull" ? "call" : "put") &&
+      (protect ? c.expiry >= target : c.expiry === s.expiry) &&
+      c.expiry > Date.now() &&
+      (strike === null || c.strike === strike),
+  );
+  if (strike !== null && !listed.length) {
+    root.textContent = "所选期限没有这个行权价的在市合约";
+    return;
+  }
+  const options = listed
+    .filter((c) => !(c.ask == null && c.askSize === 0))
     .sort(
       (a, b) =>
         a.expiry - b.expiry ||
@@ -837,6 +892,8 @@ async function findPlans() {
             budget: Number(s.budget),
             quantity: Number(s.cover),
             targetDate: s.target,
+            strike,
+            maxPremium,
             feeRate: fee(c),
             signedUnitFee: real() ? requiredMaxFee : null,
           });
@@ -923,9 +980,11 @@ async function findPlans() {
     '<div class="empty">' +
       (errors
         ? "部分盘口不可用或已过期，未找到可验证的方案。"
-        : protect
-          ? "没有符合保护期限、数量且有卖盘的合约。"
-          : "没有符合该预算且有卖盘的合约。") +
+        : maxPremium !== null
+          ? "当前限价内没有满足数量或预算的卖盘"
+          : protect
+            ? "没有符合保护期限、数量且有卖盘的合约。"
+            : "没有符合该预算且有卖盘的合约。") +
       "</div>";
   const alternatives = Array.from(root.querySelectorAll("article")).slice(1);
   if (alternatives.length) {
@@ -937,6 +996,7 @@ async function findPlans() {
 }
 async function preview() {
   const seq = s.seq,
+    formRevision = s.formRevision,
     c = s.c,
     rev = ws?.revision,
     acct = key();
@@ -964,6 +1024,7 @@ async function preview() {
   const b = await api("book", { id: c.id });
   if (
     seq !== s.seq ||
+    formRevision !== s.formRevision ||
     rev !== ws?.revision ||
     acct !== key() ||
     a.quantity !== Number(s.quantity) ||
@@ -1017,6 +1078,7 @@ async function preview() {
         )
       : "") +
     pair("合约", name(c)) +
+    pair("行权价（USD）", num(c.strike, 8)) +
     pair(
       "方向",
       (a.reduceOnly ? "平仓 · " : "") + (a.side === "buy" ? "买入" : "卖出"),
@@ -1062,6 +1124,7 @@ async function submit() {
       const instance = wallet,
         seq = s.seq,
         mode = s.mode,
+        formRevision = s.formRevision,
         r = await instance.placeOrder({
           instrument: p.contract.id,
           side: p.side,
@@ -1074,6 +1137,7 @@ async function submit() {
           isCurrent: () =>
             seq === s.seq &&
             mode === s.mode &&
+            formRevision === s.formRevision &&
             wallet === instance &&
             p.contract.id === s.c?.id &&
             p.side === s.side &&
@@ -1104,6 +1168,7 @@ async function submit() {
   }
 }
 function setMode(mode) {
+  s.formRevision++;
   s.mode = mode;
   s.plansSeq++;
   invalidate();
@@ -1160,6 +1225,7 @@ document.addEventListener("click", (e) =>
       s.tab = d.tab;
       drawAccount();
     } else if (d.planmode) {
+      s.formRevision++;
       s.planMode = d.planmode;
       s.plansSeq++;
       invalidate();
@@ -1169,12 +1235,14 @@ document.addEventListener("click", (e) =>
       if (!p) return;
       const rev = ws?.revision,
         acct = key(),
+        formRevision = s.formRevision,
         epoch = s.epoch;
       await select(p.contract, false, "buy", String(p.quantity));
       if (
         s.c?.id !== p.contract.id ||
         s.mode !== "easy" ||
         epoch !== s.epoch ||
+        formRevision !== s.formRevision ||
         acct !== key() ||
         rev !== ws?.revision
       )
