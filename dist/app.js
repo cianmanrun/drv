@@ -40,7 +40,7 @@ const pair = (k, v) => "<dt>" + esc(k) + "</dt><dd>" + esc(v) + "</dd>";
 const s = {
   network: "mainnet",
   symbol: "HYPE",
-  mode: "pro",
+  mode: "easy",
   tab: "orders",
   assets: [],
   contracts: [],
@@ -697,10 +697,10 @@ function drawEasy() {
   const protect = s.planMode === "protect",
     ex = [...new Set(s.contracts.map((c) => c.expiry))].sort((a, b) => a - b);
   $("easy").innerHTML =
-    '<div class="easyForm"><div class="seg">' +
+    '<div class="easyForm"><div class="intentOptions">' +
     [
-      ["bull", "看涨"],
-      ["bear", "看跌"],
+      ["bull", "我看好上涨"],
+      ["bear", "我看好下跌"],
       ["protect", "持仓保护"],
     ]
       .map(
@@ -709,13 +709,17 @@ function drawEasy() {
           m +
           '" class="' +
           (m === s.planMode ? "active" : "") +
-          '">' +
+          '" aria-pressed="' +
+          (m === s.planMode) +
+          '"><strong>' +
           t +
-          "</button>",
+          "</strong></button>",
       )
       .join("") +
-    '</div><div class="easyFields"><label class="field">标的<select id="easySymbol">' +
-    s.assets
+    '</div><section id="intentForm"' +
+    (s.planMode ? "" : " hidden") +
+    '><div class="easyFields"><label class="field">选择币种<select id="easySymbol">' +
+    (s.assets.length ? s.assets : [s.symbol])
       .map(
         (x) =>
           "<option " +
@@ -729,7 +733,9 @@ function drawEasy() {
     (protect
       ? '<label class="field">保护至（UTC 日末）<input type="date" id="target" value="' +
         esc(s.target) +
-        '"></label><label class="field">保护数量<input id="cover" type="number" min="0" step="any" value="' +
+        '"></label><label class="field amountField">保护数量<b class="unit">' +
+        esc(s.symbol) +
+        '</b><input id="cover" type="number" min="0" step="any" value="' +
         esc(s.cover) +
         '"></label>'
       : '<label class="field">到期日<select id="easyExpiry">' +
@@ -745,14 +751,22 @@ function drawEasy() {
               "</option>",
           )
           .join("") +
-        '</select></label><label class="field">预算 / USDC<input type="number" min="0" step="any" id="budget" value="' +
+        '</select></label><label class="field amountField">我的预算<b class="unit">USDC</b><input type="number" min="0" step="any" id="budget" value="' +
         esc(s.budget) +
         '"></label>') +
     '</div><button id="findPlans" class="primary" ' +
     (!ex.length ? "disabled" : "") +
-    '>查看有报价的方案</button><div id="cards" aria-live="polite">' +
-    (s.chainError ? "行情不可用 · " + esc(s.chainError) : "") +
-    "</div></div>";
+    '>查看报价</button><small class="previewHint">' +
+    (real()
+      ? "先看方案，确认时才需要钱包。"
+      : "无需钱包。确认后只使用模拟资金。") +
+    '</small><div id="cards" aria-live="polite"></div></section>' +
+    (s.chainError
+      ? '<p class="hint">行情不可用 · ' +
+        esc(s.chainError) +
+        " <button data-demo>打开演示行情</button></p>"
+      : "") +
+    "</div>";
   $("easySymbol").onchange = (e) => loadMarket(e.target.value);
   for (const key of ["budget", "cover", "target", "easyExpiry"])
     if ($(key))
@@ -850,7 +864,14 @@ async function findPlans() {
           (protect
             ? pair("开始补偿", "到期结算价低于 " + num(p.contract.strike)) +
               pair("可覆盖 / 目标", num(p.covered) + " / " + num(p.requested))
-            : "") +
+            : pair(
+                "到期盈亏平衡价（估算）",
+                num(
+                  p.contract.strike +
+                    ((s.planMode === "bull" ? 1 : -1) * p.total) / p.quantity,
+                  4,
+                ) + " USD",
+              )) +
           "</dl>" +
           (protect
             ? '<p class="hint">' +
@@ -869,7 +890,11 @@ async function findPlans() {
                 )
                 .join("") +
               "</tbody></table><small>¹ 目标数量现货价值 + 期权补偿 − 预估总成本</small>"
-            : "") +
+            : '<p class="hint">' +
+              (s.planMode === "bull"
+                ? "到期结算价高于这个价格，才有净收益。"
+                : "到期结算价低于这个价格，才有净收益。") +
+              "</p>") +
           "</article>",
       )
       .join("") ||
@@ -880,6 +905,13 @@ async function findPlans() {
           ? "没有符合保护期限、数量且有卖盘的合约。"
           : "没有符合该预算且有卖盘的合约。") +
       "</div>";
+  const alternatives = Array.from(root.querySelectorAll("article")).slice(1);
+  if (alternatives.length) {
+    const more = document.createElement("details");
+    more.innerHTML = "<summary>比较其他报价</summary>";
+    more.append(...alternatives);
+    root.append(more);
+  }
 }
 async function preview() {
   const seq = s.seq,
@@ -955,6 +987,10 @@ async function preview() {
     "</small><h2>" +
     esc(real() ? "确认测试网委托" : "确认模拟委托") +
     "</h2><dl>" +
+    (s.mode === "easy"
+      ? pair("预计共支付（含费）", num(q.total, 5) + " USDC") +
+        pair("最多可能亏损", num(a.quantity * (a.limit + unitFee), 5) + " USDC")
+      : "") +
     pair("合约", name(c)) +
     pair(
       "方向",
@@ -1048,7 +1084,7 @@ function setMode(mode) {
   invalidate();
   $("chain").hidden = mode !== "pro";
   $("easy").hidden = mode !== "easy";
-  $("marketTitle").textContent = mode === "pro" ? "期权链" : "选择交易方案";
+  $("marketTitle").textContent = mode === "pro" ? "期权链" : "期权交易";
   $("marketLabel").textContent =
     mode === "pro" ? "OPTION CHAIN" : "STRATEGY BUILDER";
   document.body.classList.toggle("simple", mode === "easy");
@@ -1057,6 +1093,14 @@ function setMode(mode) {
     .forEach((b) => b.classList.toggle("active", b.dataset.mode === mode));
   $("trade").classList.remove("open");
   drawEasy();
+  if (mode === "pro" && s.contracts.length && s.c?.expiry !== s.expiry) {
+    const calls = atExpiry().filter((c) => c.type === "call");
+    const nearest =
+      calls.sort(
+        (a, b) => Math.abs(a.strike - s.spot) - Math.abs(b.strike - s.spot),
+      )[0] || atExpiry()[0];
+    if (nearest) select(nearest, false);
+  }
 }
 function changeNetwork(net) {
   wallet?.disconnect();
@@ -1143,8 +1187,14 @@ $("confirm").oncancel = () => {
   s.preview = null;
 };
 $("submit").onclick = () => action(submit);
+$("activity").onclick = () => {
+  const open = document.body.classList.toggle("activityOpen");
+  $("activity").setAttribute("aria-expanded", String(open));
+};
 $("wallet").onclick = () =>
   action(async () => {
+    document.body.classList.add("activityOpen");
+    $("activity").setAttribute("aria-expanded", "true");
     s.tab = "account";
     drawAccount();
     if (!ws?.address) await wallet.connect();
@@ -1237,4 +1287,5 @@ async function tick() {
 }
 setInterval(() => action(tick), 12000);
 initWallet();
+setMode("easy");
 loadMarket("HYPE", true);

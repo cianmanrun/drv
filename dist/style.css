@@ -683,6 +683,167 @@ dialog::backdrop {
     13px Consolas,
     monospace;
 }
+#activity {
+  display: none;
+}
+.simple {
+  min-height: 100dvh;
+  background: radial-gradient(
+    ellipse at 50% 24%,
+    #28231e 0,
+    #141516 33%,
+    #0d1012 70%
+  );
+}
+.simple main {
+  max-width: 540px;
+  padding: clamp(34px, 9vh, 100px) 14px 30px;
+}
+.simple .heading,
+.simple .kicker,
+.simple footer,
+.simple #marketLabel,
+.simple:not(.activityOpen) .account {
+  display: none;
+}
+.simple .center {
+  border-radius: 22px;
+  background: #181b1d;
+  box-shadow: 0 18px 65px #0004;
+}
+.simple .center > .panelhead {
+  min-height: auto;
+  padding: 20px 22px 8px;
+  border: 0;
+}
+.simple .center h2 {
+  font-size: 22px;
+}
+.simple #reload {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.simple .easyForm {
+  padding: 10px 18px 16px;
+}
+.simple .intentOptions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #101214;
+}
+.simple .intentOptions button {
+  text-align: center;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 2px;
+  background: transparent;
+  color: var(--muted);
+}
+.simple .intentOptions button.active {
+  color: var(--text);
+  background: #333539;
+}
+.simple .intentOptions strong {
+  font-size: 15px;
+}
+.simple #intentForm {
+  border: 0;
+  padding: 0;
+  margin: 12px 0 0;
+}
+.simple .easyFields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 7px;
+}
+.simple .easyFields .field {
+  background: #232729;
+  padding: 11px 14px;
+  border-radius: 12px;
+  margin: 0;
+  min-width: 0;
+}
+.simple .easyFields select,
+.simple .easyFields input {
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 3px 0;
+  font-size: 16px;
+}
+.simple .easyFields option {
+  background: #232729;
+}
+.simple .easyFields .amountField {
+  grid-column: 1/-1;
+  grid-row: 1;
+  padding: 15px 16px;
+  position: relative;
+}
+.simple .amountField input {
+  font:
+    500 36px/1.25 Consolas,
+    monospace;
+  width: calc(100% - 88px);
+}
+.simple .unit {
+  position: absolute;
+  right: 16px;
+  bottom: 18px;
+  border-radius: 100px;
+  padding: 4px 12px;
+  background: #353a3c;
+  color: var(--text);
+  font:
+    600 16px/1.45 Consolas,
+    monospace;
+}
+.simple #findPlans {
+  width: 100%;
+  padding: 13px;
+  border-radius: 12px;
+  margin-top: 12px;
+  font-size: 16px;
+}
+.simple .previewHint {
+  display: block;
+  text-align: center;
+  margin: 9px 0 0;
+  font-size: 12px;
+}
+.simple #activity {
+  display: block;
+  background: transparent;
+  border: 0;
+  margin: 14px auto;
+  color: var(--muted);
+}
+.simple .account .panelhead {
+  flex-wrap: wrap;
+}
+.simple #cards .card {
+  border-radius: 12px;
+}
+.simple #cards summary {
+  cursor: pointer;
+  color: var(--accent);
+  padding: 6px;
+}
+@media (max-width: 600px) {
+  .simple main {
+    padding-top: 28px;
+  }
+  .simple .easyForm {
+    padding: 9px 12px 14px;
+  }
+  .simple .topright {
+    width: 100%;
+  }
+}
 @media (max-width: 600px) {
   .topright {
     flex-wrap: wrap;
@@ -707,12 +868,11 @@ dialog::backdrop {
   }
 }
 .simple .workspace {
-  grid-template-columns: minmax(150px, 0.65fr) minmax(0, 4.52fr);
+  display: block;
 }
-@media (max-width: 880px) {
-  .simple .workspace {
-    grid-template-columns: 1fr;
-  }
+.simple .assets,
+.simple .overview {
+  display: none;
 }
 @media (min-width: 881px) {
   #assetList {

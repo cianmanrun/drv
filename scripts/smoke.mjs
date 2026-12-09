@@ -67,6 +67,12 @@ async function checkEnglish() {
   await until("document.documentElement.lang === 'zh-CN'");
 }
 await call("Runtime.enable");
+await call("Emulation.setDeviceMetricsOverride", {
+  width: 1440,
+  height: 900,
+  deviceScaleFactor: 1,
+  mobile: false,
+});
 await call("Page.navigate", {
   url: "http://127.0.0.1:" + Number(process.env.PORT || 4173),
 });
@@ -74,6 +80,25 @@ await until("document.querySelector('#network')?.onchange");
 await until("document.querySelector('#language')?.onclick");
 if (await run("document.documentElement.lang === 'en'"))
   await click("#language");
+assert.ok(
+  await run(
+    "document.body.classList.contains('simple') && !document.querySelector('#intentForm').hidden && getComputedStyle(document.querySelector('#accountPanel')).display==='none'",
+  ),
+);
+await checkEnglish();
+assert.ok(
+  await run(
+    "document.querySelector('.center').getBoundingClientRect().width <= 540",
+  ),
+);
+await click("#activity");
+assert.ok(
+  await run(
+    "getComputedStyle(document.querySelector('#accountPanel')).display!=='none'",
+  ),
+);
+await click("#activity");
+await click("[data-mode=pro]");
 await run(
   "document.querySelector('#network').value='demo';document.querySelector('#network').dispatchEvent(new Event('change'))",
 );
@@ -95,8 +120,15 @@ await click("#preview");
 await until("document.querySelector('dialog').open");
 await click("#submit");
 await click("[data-mode=easy]");
+await click("[data-planmode=bull]");
 await click("#findPlans");
 await until("document.querySelector('[data-plan]')");
+assert.ok(
+  await run(
+    "document.querySelector('#cards details') && !document.querySelector('#cards details').open",
+  ),
+);
+await checkEnglish();
 await click("[data-plan]");
 await until("document.querySelector('dialog').open");
 await click("#dismiss");

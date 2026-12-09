@@ -6,6 +6,10 @@ DRV Terminal runs locally and opens the HYPE options chain with Derive V3 mainne
 
 ## Run locally
 
+Simple trading keeps the amount, asset and date in one card. View quotes to see the first matching plan, expand Compare other quotes for alternatives, or open Orders and positions to see account activity.
+
+The terminal opens in Simple trading. Choose a rise, a fall or protection for existing holdings, then enter a budget or the amount to protect. Each plan shows the total cost and maximum loss. Directional plans also show the estimated break-even at expiry. Select Pro trading for the full option chain.
+
 Use Node.js 22.9 or newer. This deployment was tested with Node.js 24. The app uses built-in HTTP, Fetch and WebSocket support and native browser ES modules. It has no runtime packages to install.
 
 ```powershell

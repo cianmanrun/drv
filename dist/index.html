@@ -7,14 +7,14 @@
     <title>DRV Terminal · 期权工作台</title>
     <link rel="stylesheet" href="/style.css" />
   </head>
-  <body>
+  <body class="simple">
     <header>
       <a class="brand" href="/"
         ><i class="logo" aria-hidden="true"></i>DRV<span>TERMINAL</span></a
       >
       <nav id="modes">
-        <button data-mode="pro" class="active">专业交易</button
-        ><button data-mode="easy">简易交易</button>
+        <button data-mode="easy" class="active">简易交易</button
+        ><button data-mode="pro">专业交易</button>
       </nav>
       <div class="topright">
         <button id="language" lang="en" title="Switch to English">
@@ -82,7 +82,8 @@
           <div id="ticket"></div>
         </section>
       </div>
-      <section class="panel account">
+      <button id="activity" aria-expanded="false" aria-controls="accountPanel">订单与持仓</button>
+      <section class="panel account" id="accountPanel">
         <div class="panelhead">
           <nav id="tabs">
             <button data-tab="orders" class="active">当前委托</button

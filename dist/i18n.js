@@ -4,6 +4,32 @@ import errors from "./errors-en.js";
 const english = {
   ...errors,
   ...market,
+  我的预算: "My budget",
+  查看报价: "View quotes",
+  期权交易: "Trade options",
+  比较其他报价: "Compare other quotes",
+  订单与持仓: "Orders and positions",
+  "你想用期权做什么？": "What would you like to do?",
+  我看好上涨: "I expect a rise",
+  我看好下跌: "I expect a fall",
+  我想保护持仓: "Protect my holdings",
+  "花一笔固定预算，买入看涨期权。": "Buy a call with a fixed budget.",
+  "花一笔固定预算，买入看跌期权。": "Buy a put with a fixed budget.",
+  "已经持有现货，希望下跌时得到部分补偿。":
+    "Offset some losses if the asset I hold falls.",
+  选择币种: "Choose an asset",
+  查看费用与方案: "See costs and options",
+  "无需钱包。确认后只使用模拟资金。":
+    "No wallet needed. Confirmed orders use paper funds.",
+  "先看方案，确认时才需要钱包。":
+    "Explore first. Connect a wallet to confirm an order.",
+  "到期盈亏平衡价（估算）": "Estimated break-even at expiry",
+  "到期结算价高于这个价格，才有净收益。":
+    "At expiry, the settlement price must be above this level for a net gain.",
+  "到期结算价低于这个价格，才有净收益。":
+    "At expiry, the settlement price must be below this level for a net gain.",
+  "预计共支付（含费）": "Estimated total including fees",
+  最多可能亏损: "Maximum possible loss",
   期权工作台: "Options terminal",
   行情与交易环境: "Market and trading environment",
   "主网行情 · 模拟下单": "Mainnet · Paper orders",
